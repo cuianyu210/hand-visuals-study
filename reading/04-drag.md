@@ -24,7 +24,7 @@ category: 交互
 
 ## 用小型状态机表达边界
 
-下例是独立的 C++17 教学设计，不是原项目的实现。坐标已经统一到屏幕空间，输入值有效，Y 轴向下，且 `playY < cancelY`。外部负责调用 `begin`，每帧传入当前位置、松开事件，以及由当前目标和出牌条件决定的 `canCommit`：
+下面的状态机把拖动分成几个明确阶段。坐标统一到屏幕空间，Y 轴向下，`playY < cancelY`；每帧输入当前位置、松开事件，以及由当前目标和出牌条件决定的 `canCommit`：
 
 ```cpp
 enum class DragState { Hand, Dragging, Targeting, PendingCommit, Cancelled };
