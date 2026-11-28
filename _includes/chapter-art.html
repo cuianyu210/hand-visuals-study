@@ -1,0 +1,12 @@
+{% case include.number %}
+{% when 1 %}
+<div class="mini-fan"><i></i><i></i><i></i><i></i><i></i></div><span class="art-caption">position × rotation</span>
+{% when 2 %}
+<div class="mini-hover"><i></i><i><span>↑</span></i><i></i></div><svg class="art-cursor" viewBox="0 0 24 24" fill="currentColor"><path d="m5 2 15 13-9 1-4 7Z"/></svg><span class="art-caption">focus → feedback</span>
+{% when 3 %}
+<svg class="motion-graph" viewBox="0 0 200 112" fill="none"><path class="graph-grid" d="M16 16v80h172M16 56h172M58 16v80M100 16v80M142 16v80"/><path class="graph-curve" d="M16 94C80 94 50 18 184 18"/><circle cx="16" cy="94" r="4"/><circle cx="184" cy="18" r="4"/><circle class="curve-point" cx="87" cy="43" r="6"/></svg><span class="art-caption">current → target</span>
+{% when 4 %}
+<div class="mini-drag"><i></i><i></i></div><svg class="drag-path" viewBox="0 0 200 120" fill="none"><path d="M63 82C110 95 155 63 147 33"/><path d="m138 38 9-6 7 9"/></svg><span class="art-caption">pick up · play · return</span>
+{% when 5 %}
+<div class="mini-glow"><i><span>✦</span></i></div><span class="art-caption">a little more feedback</span>
+{% endcase %}

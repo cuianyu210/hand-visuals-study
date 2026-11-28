@@ -1,6 +1,10 @@
-# 手牌视觉效果代码阅读站
+# 手牌札记 / Hand Notes
 
-这是一个可部署到 GitHub Pages 的静态阅读站，整理手牌扇形布局、悬停让位、动画、拖动出牌和高亮效果。
+一个基于 Jekyll 的中文技术博客，整理手牌扇形布局、悬停让位、动画、拖动出牌和高亮效果。
+
+网站：<https://cuianyu210.github.io/hand-visuals-study/>
+
+自定义主题包含文章分类、可交互的卡牌示意、移动端导航、章节目录、阅读进度、语法高亮与代码复制，不需要 Node 构建步骤或第三方字体。
 
 ## 阅读顺序
 
@@ -16,4 +20,23 @@
 
 在仓库的 **Settings → Pages** 中，将构建来源设为 **Deploy from a branch**，选择发布分支和 `/(root)`。根目录的 `_config.yml`、`index.md` 与 `reading/` 页面由 GitHub Pages 的 Jekyll 构建。
 
-本地预览需安装 Ruby、Bundler 和 Jekyll，然后在仓库根目录运行 `jekyll serve`。
+## 本地预览
+
+安装 Ruby 与 Bundler 后，在仓库根目录运行：
+
+```sh
+bundle install
+bundle exec jekyll serve
+```
+
+打开 `http://127.0.0.1:4000/hand-visuals-study/`。
+
+## 修改页面
+
+- `_data/chapters.yml`：首页的文章摘要、分类与系列顺序。
+- `_layouts/`：首页、文章及公共页面结构。
+- `assets/css/site.css` 与 `assets/js/site.js`：视觉样式和页面交互。
+- `reading/`：Markdown 文章正文。
+- `.gitattributes`：保持源码快照的原始换行符，确保下载文件匹配 `manifest.json` 的校验值。
+
+推送到 `main` 后，GitHub Pages 构建并发布更新。

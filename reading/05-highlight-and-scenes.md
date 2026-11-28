@@ -1,6 +1,9 @@
 ---
 layout: page
 title: 05 高亮与场景结构
+chapter: 5
+subtitle: 连接高亮脚本、Shader 与场景层级，理解手牌的视觉反馈。
+category: 视觉
 ---
 
 `UpdateCard` 根据可出牌状态及特殊条件选择高亮颜色，调用 `NCardHighlight.AnimShow / AnimHide`。高亮脚本通过 Tween 改变 shader 的 `width` 参数。`Flash` 是另一层独立的闪光，用于费用、升级等变化时的反馈。

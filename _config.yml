@@ -1,6 +1,16 @@
-title: 手牌视觉效果代码阅读
-description: 手牌布局、悬停、拖动与高亮实现的代码阅读资料
-theme: minima
+title: 手牌札记
+description: 从布局到反馈，拆解 Godot 手牌交互的每一个细节。
+url: "https://cuianyu210.github.io"
+baseurl: "/hand-visuals-study"
+lang: zh-CN
 markdown: kramdown
-header_pages:
-  - index.md
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+exclude:
+  - README.md
+  - Saved
+  - Gemfile
+  - Gemfile.lock
+  - vendor

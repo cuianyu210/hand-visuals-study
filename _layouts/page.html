@@ -1,0 +1,92 @@
+---
+layout: default
+---
+{% assign current_chapter = site.data.chapters | where: 'number', page.chapter | first %}
+<div class="page-shell content-width">
+  <nav class="breadcrumbs" aria-label="当前位置">
+    <a href="{{ '/' | relative_url }}">首页</a>
+    <span aria-hidden="true">/</span>
+    {% if page.chapter %}
+      <a href="{{ '/reading/index.html' | relative_url }}">阅读笔记</a>
+      <span aria-hidden="true">/</span>
+    {% endif %}
+    <span aria-current="page">{{ current_chapter.title | default: page.title | escape }}</span>
+  </nav>
+
+  <header class="article-heading">
+    <p class="eyebrow">{% if page.chapter %}HAND VISUALS · 阅读笔记{% else %}HAND VISUALS · 资料索引{% endif %}</p>
+    <h1>{{ current_chapter.title | default: page.title | escape }}</h1>
+    {% if page.subtitle %}<p class="article-subtitle">{{ page.subtitle | escape }}</p>{% endif %}
+    {% if page.chapter %}
+      <div class="article-meta">
+        <span class="category-tag">{{ page.category | escape }}</span>
+        <span>第 {{ page.chapter }} 篇 / 共 {{ site.data.chapters.size }} 篇</span>
+        <a href="{{ '/original/index.html' | relative_url }}">查看源码快照 <span aria-hidden="true">↗</span></a>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if page.chapter %}
+    <div class="reader-grid">
+      <aside class="reader-sidebar" aria-label="阅读导航">
+        <nav class="series-nav" aria-label="系列章节">
+          <p class="sidebar-label">系列章节</p>
+          <ol>
+            {% for chapter in site.data.chapters %}
+              <li>
+                <a href="{{ chapter.url | relative_url }}"{% if chapter.number == page.chapter %} aria-current="page"{% endif %}>
+                  <span class="series-number" aria-hidden="true">{{ chapter.number | prepend: '0' | slice: -2, 2 }}</span>
+                  <span>{{ chapter.title | escape }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ol>
+        </nav>
+        <nav class="toc" aria-label="本文目录" hidden>
+          <p class="sidebar-label">本文目录</p>
+          <ol data-toc></ol>
+        </nav>
+        <a class="sidebar-source-link" href="{{ '/original/index.html' | relative_url }}">浏览源码快照 <span aria-hidden="true">↗</span></a>
+      </aside>
+
+      <div class="reader-main">
+        <article class="article-body prose">
+          {{ content }}
+        </article>
+
+        {% assign previous_number = page.chapter | minus: 1 %}
+        {% assign next_number = page.chapter | plus: 1 %}
+        {% assign previous_chapter = site.data.chapters | where: 'number', previous_number | first %}
+        {% assign next_chapter = site.data.chapters | where: 'number', next_number | first %}
+        <nav class="article-pagination" aria-label="相邻章节">
+          {% if previous_chapter %}
+            <a class="pagination-link pagination-link--previous" href="{{ previous_chapter.url | relative_url }}" rel="prev">
+              <span class="pagination-label"><span aria-hidden="true">←</span> 上一篇</span>
+              <strong>{{ previous_chapter.title | escape }}</strong>
+            </a>
+          {% else %}
+            <a class="pagination-link pagination-link--previous" href="{{ '/' | relative_url }}">
+              <span class="pagination-label"><span aria-hidden="true">←</span> 返回首页</span>
+              <strong>探索全部阅读笔记</strong>
+            </a>
+          {% endif %}
+          {% if next_chapter %}
+            <a class="pagination-link pagination-link--next" href="{{ next_chapter.url | relative_url }}" rel="next">
+              <span class="pagination-label">下一篇 <span aria-hidden="true">→</span></span>
+              <strong>{{ next_chapter.title | escape }}</strong>
+            </a>
+          {% else %}
+            <a class="pagination-link pagination-link--next" href="{{ '/original/index.html' | relative_url }}">
+              <span class="pagination-label">继续探索 <span aria-hidden="true">→</span></span>
+              <strong>浏览完整源码快照</strong>
+            </a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  {% else %}
+    <article class="article-body prose archive-content">
+      {{ content }}
+    </article>
+  {% endif %}
+</div>

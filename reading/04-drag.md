@@ -1,6 +1,9 @@
 ---
 layout: page
 title: 04 拖动与取消
+chapter: 4
+subtitle: 从开始拖动到取消返回，梳理手牌出牌过程中的状态切换。
+category: 交互
 ---
 
 点击牌后，`StartCardPlay` 将 Holder 从底部的 `CardHolderContainer` 改挂到 `PlayerHand`，使它脱离普通手牌布局。`BeginDrag` 将它转正并设为悬停缩放。

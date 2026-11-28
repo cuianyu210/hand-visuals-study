@@ -1,6 +1,9 @@
 ---
 layout: page
 title: 01 布局与位置表
+chapter: 1
+subtitle: 从牌数与索引出发，读懂手牌扇形排列的位置、角度与缩放。
+category: 布局
 ---
 
 先打开完整的 [HandPosHelper.cs](../original/src/Core/Helpers/HandPosHelper.cs.txt)。`_cardPositionData` 保存每种牌数下各张牌的位置，`_cardAngleData` 保存角度，两个数组按 `handSize - 1`、`cardIndex` 查询。

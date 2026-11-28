@@ -1,6 +1,9 @@
 ---
 layout: page
 title: 03 平滑动画
+chapter: 3
+subtitle: 拆解逐帧插值，让位置、角度与缩放平滑地接近目标。
+category: 动效
 ---
 
 `SetTargetPosition / SetTargetAngle / SetTargetScale` 负责更新目标，取消同属性上一次动画，再启动新的异步循环。循环每帧插值，接近目标时直接对齐并退出。

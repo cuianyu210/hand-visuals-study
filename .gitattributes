@@ -1,0 +1,2 @@
+# Source snapshots must retain the bytes recorded in manifest.json.
+original/**/*.txt -text

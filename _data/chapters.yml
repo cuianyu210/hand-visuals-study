@@ -1,0 +1,40 @@
+- number: 1
+  title: 布局与位置表
+  url: /reading/01-layout.html
+  category: 布局
+  filter: layout
+  label: LAYOUT
+  description: 一副手牌如何展开成自然的扇形？从位置表出发，读懂牌数、索引与旋转角度的关系。
+  keywords: HandPosHelper · RefreshLayout
+- number: 2
+  title: 悬停与邻牌让位
+  url: /reading/02-hover.html
+  category: 交互
+  filter: interaction
+  label: INTERACTION
+  description: 鼠标移入，一张牌抬起，旁边的牌轻轻让开。沿着信号传递，拆解这一瞬间的反馈。
+  keywords: Hitbox · Focus · ZIndex
+- number: 3
+  title: 平滑动画
+  url: /reading/03-motion.html
+  category: 动效
+  filter: motion
+  label: MOTION
+  description: 位置、角度、缩放如何追上各自的目标？理解逐帧插值，让每一次状态切换更顺滑。
+  keywords: Lerp · Tween · Async
+- number: 4
+  title: 拖动与取消
+  url: /reading/04-drag.html
+  category: 交互
+  filter: interaction
+  label: INTERACTION
+  description: 从手牌中拿起一张牌，跟随鼠标、选择目标，再回到原位。梳理完整的拖动生命周期。
+  keywords: Reparent · Targeting · Return
+- number: 5
+  title: 高亮与场景结构
+  url: /reading/05-highlight-and-scenes.html
+  category: 视觉
+  filter: visual
+  label: VISUAL
+  description: 从边框微光到命中区域，连接 Shader、节点层级与局部坐标，理解视觉效果背后的结构。
+  keywords: Shader · SDF · Scene
