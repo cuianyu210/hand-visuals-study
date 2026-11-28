@@ -1,0 +1,92 @@
+[
+    {
+        "source":  "src/Core/Helpers/HandPosHelper.cs",
+        "snapshot":  "original/src/Core/Helpers/HandPosHelper.cs.txt",
+        "sha256":  "FCAE9C36D9AF785B43CAC9ACDC336714804BC70CD4FD88A4FB6D133F519CD5C2"
+    },
+    {
+        "source":  "src/Core/Helpers/HandLayoutHelper.cs",
+        "snapshot":  "original/src/Core/Helpers/HandLayoutHelper.cs.txt",
+        "sha256":  "73750B80A8CB048569D2945D27836DE0D843D1F63C3768CA1A32ADB94FE09D4D"
+    },
+    {
+        "source":  "src/Core/Nodes/Combat/NPlayerHand.cs",
+        "snapshot":  "original/src/Core/Nodes/Combat/NPlayerHand.cs.txt",
+        "sha256":  "16BF1264430196A9F92A438698725C91D329115C74544E332E87E85D81AA1210"
+    },
+    {
+        "source":  "src/Core/Nodes/Cards/Holders/NHandCardHolder.cs",
+        "snapshot":  "original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt",
+        "sha256":  "5DD12A5CA343ED7FF6C363BF9B3C4F4C24C08DB25C82151D6C6A97376965D116"
+    },
+    {
+        "source":  "src/Core/Nodes/Cards/Holders/NCardHolder.cs",
+        "snapshot":  "original/src/Core/Nodes/Cards/Holders/NCardHolder.cs.txt",
+        "sha256":  "662931D6B2907D2ADA0926E93997361B27C858A49EA6CDD133A9B05B5780E9BA"
+    },
+    {
+        "source":  "src/Core/Nodes/Cards/Holders/NCardHolderHitbox.cs",
+        "snapshot":  "original/src/Core/Nodes/Cards/Holders/NCardHolderHitbox.cs.txt",
+        "sha256":  "95E182A74A7554BD7ECBACBDE77DB807CF3BA5CD9C303DC561E155821FD18208"
+    },
+    {
+        "source":  "src/Core/Nodes/Combat/NMouseCardPlay.cs",
+        "snapshot":  "original/src/Core/Nodes/Combat/NMouseCardPlay.cs.txt",
+        "sha256":  "D3C38D2485E7E447D5C8E6F4C6134FD55E11EAFCD253C7B85581E35A8B90F828"
+    },
+    {
+        "source":  "src/Core/Nodes/Combat/NCardPlay.cs",
+        "snapshot":  "original/src/Core/Nodes/Combat/NCardPlay.cs.txt",
+        "sha256":  "4BDE6AF9ABEB0B9AD2FF6DF9502051792F11737932B5D54BBE1ECFFAB14EDDEC"
+    },
+    {
+        "source":  "src/Core/Nodes/Cards/NCardHighlight.cs",
+        "snapshot":  "original/src/Core/Nodes/Cards/NCardHighlight.cs.txt",
+        "sha256":  "DAE1E3C60B400042E6B6D85C1C0C0624256063740544F343D4B28D95B99A7C56"
+    },
+    {
+        "source":  "src/Core/Nodes/Cards/NCard.cs",
+        "snapshot":  "original/src/Core/Nodes/Cards/NCard.cs.txt",
+        "sha256":  "11ECA481C8B4252699ABC34535BC147721C771B68665FA97AA79D6B98D492771"
+    },
+    {
+        "source":  "src/Core/Nodes/Combat/NTargetingArrow.cs",
+        "snapshot":  "original/src/Core/Nodes/Combat/NTargetingArrow.cs.txt",
+        "sha256":  "10E246C5C002882FEAD581CD4C20F0134B66EC79854F106F2CF6BDD34FACE3FD"
+    },
+    {
+        "source":  "src/Core/Nodes/Combat/NTargetManager.cs",
+        "snapshot":  "original/src/Core/Nodes/Combat/NTargetManager.cs.txt",
+        "sha256":  "AC5E40917534DA3EE0CA889213E2B638CFD1D66A0563E1E9969876EF385C311C"
+    },
+    {
+        "source":  "src/Core/Nodes/GodotExtensions/NodeUtil.cs",
+        "snapshot":  "original/src/Core/Nodes/GodotExtensions/NodeUtil.cs.txt",
+        "sha256":  "B24A5C69EE26C9C002C5E9119B4DAF79D9B7D70A03A5B1A124FE9267F5C592C4"
+    },
+    {
+        "source":  "scenes/combat/player_hand.tscn",
+        "snapshot":  "original/scenes/combat/player_hand.tscn.txt",
+        "sha256":  "A656FC74E795597C697B6152E2154EFBA8285541C6AF012CF1EBECB9BB8AEF1A"
+    },
+    {
+        "source":  "scenes/cards/holders/hand_card_holder.tscn",
+        "snapshot":  "original/scenes/cards/holders/hand_card_holder.tscn.txt",
+        "sha256":  "F7F0FA9A091C158EAE1B9A8EBD7A372E1F288A6A3965028538836C70378953C4"
+    },
+    {
+        "source":  "scenes/cards/card.tscn",
+        "snapshot":  "original/scenes/cards/card.tscn.txt",
+        "sha256":  "CA8F1CF93536B0D0D03DAA7E9BD00073013316ABCD158A82F6BFE4DC832B9CBA"
+    },
+    {
+        "source":  "scenes/ui/target_manager.tscn",
+        "snapshot":  "original/scenes/ui/target_manager.tscn.txt",
+        "sha256":  "CD03C3136E29A5AFE0E74482F60A0537AD735C769D26B1656C2A93C4C750B308"
+    },
+    {
+        "source":  "shaders/card_ripple.gdshader",
+        "snapshot":  "original/shaders/card_ripple.gdshader.txt",
+        "sha256":  "8B380489C447E1E1BA2FE640E6C837ECB3FBBAC03B4BBE0577862E84B97D5869"
+    }
+]

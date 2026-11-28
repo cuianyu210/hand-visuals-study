@@ -1,0 +1,6 @@
+title: 手牌视觉效果代码阅读
+description: 手牌布局、悬停、拖动与高亮实现的代码阅读资料
+theme: minima
+markdown: kramdown
+header_pages:
+  - index.md
