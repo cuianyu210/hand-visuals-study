@@ -1,145 +1,60 @@
 ---
 layout: page
-title: 01 布局与位置表
+title: 01 从顺序到姿态
 chapter: 1
 subtitle: 从牌数与索引出发，读懂手牌扇形排列的位置、角度与缩放。
 category: 布局
 ---
 
-先打开完整的 [HandPosHelper.cs](../original/src/Core/Helpers/HandPosHelper.cs.txt)。`_cardPositionData` 保存每种牌数下各张牌的位置，`_cardAngleData` 保存角度，两个数组按 `handSize - 1`、`cardIndex` 查询。
+手牌布局要解决的核心问题很简单：给定牌的数量和顺序，为每张牌算出一个稳定的目标姿态。姿态通常包括位置、旋转和缩放。输入相同，输出就相同；鼠标悬停、动画播放等临时状态再叠加到这组基础姿态上。这样，布局规则可以独立于具体卡牌的绘制和动画。
 
-例如五张牌的位置为 `(-340,10)、(-170,-30)、(0,-50)、(170,-30)、(340,10)`，角度为 `-8、-4、0、4、8` 度。Godot 2D 的 Y 轴向下，所以中间牌的 Y 更小、位置更高。
+## 从顺序到姿态
 
-基础缩放字段为 `0.8`。`GetScale` 中的 switch 表达式保留导出原文，阅读时关注牌数与缩放系数的关系；若做可运行版本，需要检查其表达式类型和括号。
+假设五张牌按从左到右的顺序编号为 0 到 4。设计者希望中间的牌靠前、两侧向外展开，便可以先给每个索引分配目标值：
 
-下面的 `RefreshLayout` 是布局入口。先读默认位置、缩放、角度的设置，再读 `num`（悬停牌索引）对应的分支。手牌没有可见卡牌时会直接返回。
+| 索引 | 位置示意 | 角度示意 |
+| --- | --- | --- |
+| 0 | 左侧、稍低 | 向左倾斜 |
+| 1 | 左中、略高 | 轻微左倾 |
+| 2 | 中央、最高 | 保持竖直 |
+| 3 | 右中、略高 | 轻微右倾 |
+| 4 | 右侧、稍低 | 向右倾斜 |
 
-## GetPosition
+重要的是这是一份“目标姿态”，而不是每张牌各自寻找空位。手牌控制器掌握当前顺序和数量，按索引生成所有目标；卡牌容器只负责把自己的显示对象移动到目标。换牌、抽牌、弃牌之后，只需更新列表并重新计算，规则仍然只有一个入口。
 
-来源：[src/Core/Helpers/HandPosHelper.cs](../original/src/Core/Helpers/HandPosHelper.cs.txt)，原文件第 122–133 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+## 规则写成公式，还是位置表
 
-```csharp
-public static Vector2 GetPosition(int handSize, int cardIndex)
-{
-	if (handSize - 1 >= _cardPositionData.Length)
-	{
-		throw new ArgumentOutOfRangeException($"Hand size {handSize} is greater than {_cardPositionData.Length + 1}!");
-	}
-	if (cardIndex >= _cardPositionData[handSize - 1].Length)
-	{
-		throw new ArgumentOutOfRangeException($"Card index {cardIndex} is greater than {_cardPositionData[handSize - 1].Length}!");
-	}
-	return _cardPositionData[handSize - 1][cardIndex];
+如果扇形间距和弧度比较规律，可以用索引归一化到 `[-1, 1]`，据此计算水平位置、弧线高度和旋转角。公式短，也容易适应数量变化。下面的 C++17 代码是说明这种思路的简化示例，数值仅用于演示，不是原项目的移植代码：
+
+```cpp
+#include <cstddef>
+#include <vector>
+
+struct Vec2 { double x{}, y{}; };
+struct CardPose { Vec2 position; double angle{}; double scale{0.8}; };
+
+std::vector<CardPose> makeFan(std::size_t count) {
+    std::vector<CardPose> poses;
+    poses.reserve(count);
+    if (count == 0) return poses;
+    for (std::size_t i = 0; i < count; ++i) {
+        const double t = count == 1 ? 0.0
+            : 2.0 * static_cast<double>(i) / (count - 1) - 1.0;
+        poses.push_back({ {340.0 * t, -50.0 + 60.0 * t * t},
+                          12.0 * t, 0.8 });
+    }
+    return poses;
 }
 ```
 
-## GetAngle
+公式把“中间靠上、两边向下”的意图编码得很清楚，但不一定适合所有牌数。扇形太挤时，牌面可能互相遮挡；牌数增加时，也可能需要非线性间距或不同缩放。另一种做法是为常见数量逐张保存位置和角度，让设计者直接调整结果。当前研究的实现采用了这类预设表：易于逐档打磨，但每增加一种牌数，都要检查对应姿态是否存在且视觉连续。两种方法都可以，选择标准是布局能否被稳定理解和方便调试，而不是代码行数。
 
-来源：[src/Core/Helpers/HandPosHelper.cs](../original/src/Core/Helpers/HandPosHelper.cs.txt)，原文件第 142–153 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+这个示例约定 Y 轴向下、角度单位为度。只有一张牌时取中点，零张牌时返回空结果；这是输入边界，不应该留给动画层猜测。示例的固定横向跨度只用于说明公式，大量卡牌还需要限制重叠和可见宽度。
 
-```csharp
-public static float GetAngle(int handSize, int cardIndex)
-{
-	if (handSize - 1 >= _cardPositionData.Length)
-	{
-		throw new ArgumentOutOfRangeException($"Hand size {handSize} is greater than {_cardPositionData.Length + 1}!");
-	}
-	if (cardIndex >= _cardPositionData[handSize - 1].Length)
-	{
-		throw new ArgumentOutOfRangeException($"Card index {cardIndex} is greater than {_cardPositionData[handSize - 1].Length}!");
-	}
-	return _cardAngleData[handSize - 1][cardIndex];
-}
-```
+## 坐标约定与职责边界
 
-## GetScale
+所有牌的坐标都应相对于同一个布局原点计算。底边中央是常见选择：横向左右对称，纵向位置由手牌区域统一控制。若卡牌枢轴、命中区域和容器原点各自采用不同基准，牌面看起来在扇形里，鼠标命中却可能偏到一旁。先明确坐标单位、Y 轴方向、旋转正方向和缩放作用点，再调具体数值。
 
-来源：[src/Core/Helpers/HandPosHelper.cs](../original/src/Core/Helpers/HandPosHelper.cs.txt)，原文件第 160–171 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+还要把三类职责分开：顺序决定索引，布局策略把数量与索引转换成目标姿态，卡牌视图把目标呈现出来。这样换成网格、直线或弧形手牌时，只替换布局策略，不必让每张卡牌了解整副手牌。数量为 0、数量为 1、索引越界也应在策略边界处理，避免错误姿态悄悄传播。
 
-```csharp
-public static Vector2 GetScale(int handSize)
-{
-	return _baseScale * handSize switch
-	{
-		8 => 0.95f, 
-		9 => 0.9f, 
-		10 => 0.85f, 
-		11 => 0.8f, 
-		12 => 0.75f, 
-		_ => 1f, 
-	};
-}
-```
-
-## RefreshLayout
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 454–519 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private void RefreshLayout()
-{
-	int count = ActiveHolders.Count;
-	if (count <= 0)
-	{
-		return;
-	}
-	int handSize = count;
-	Vector2 scale = HandPosHelper.GetScale(count);
-	int num = -1;
-	if (FocusedHolder != null)
-	{
-		num = ActiveHolders.IndexOf<NHandCardHolder>(FocusedHolder);
-	}
-	for (int i = 0; i < count; i++)
-	{
-		int cardIndex = i;
-		Vector2 position = HandPosHelper.GetPosition(handSize, cardIndex);
-		if (num > -1)
-		{
-			float num2 = Mathf.Lerp(100f, 0f, Mathf.Min(1f, (float)Mathf.Abs(num - i) / 4f));
-			position += Vector2.Left * Mathf.Sign(num - i) * num2;
-		}
-		NHandCardHolder nHandCardHolder = ActiveHolders[i];
-		if (num == i)
-		{
-			nHandCardHolder.SetAngleInstantly(0f);
-			nHandCardHolder.SetScaleInstantly(Vector2.One);
-			position.Y = (0f - nHandCardHolder.Hitbox.Size.Y) * 0.5f + 2f;
-			if (_isDisabled)
-			{
-				position -= _disablePosition;
-			}
-			nHandCardHolder.Position = new Vector2(nHandCardHolder.Position.X, position.Y);
-			nHandCardHolder.SetTargetPosition(position);
-		}
-		else
-		{
-			nHandCardHolder.SetTargetPosition(position);
-			nHandCardHolder.SetTargetScale(scale);
-			nHandCardHolder.SetTargetAngle(HandPosHelper.GetAngle(handSize, cardIndex));
-		}
-		nHandCardHolder.Hitbox.MouseFilter = (MouseFilterEnum)(HasDraggedHolder ? 2 : 0);
-		NodePath path;
-		if (i <= 0)
-		{
-			IReadOnlyList<NHandCardHolder> activeHolders = ActiveHolders;
-			path = activeHolders[activeHolders.Count - 1].GetPath();
-		}
-		else
-		{
-			path = ActiveHolders[i - 1].GetPath();
-		}
-		nHandCardHolder.FocusNeighborLeft = path;
-		nHandCardHolder.FocusNeighborRight = ((i < ActiveHolders.Count - 1) ? ActiveHolders[i + 1].GetPath() : ActiveHolders[0].GetPath());
-		nHandCardHolder.FocusNeighborBottom = nHandCardHolder.GetPath();
-		if (HasDraggedHolder && i >= _draggedHolderIndex)
-		{
-			nHandCardHolder.SetIndexLabel(i + 2);
-		}
-		else
-		{
-			nHandCardHolder.SetIndexLabel(i + 1);
-		}
-	}
-}
-```
+布局算出目标之后，是否立即应用，还是逐帧接近目标，是下一层的问题。想一想：如果把牌数从 5 增加到 8，哪些约束应保持不变，哪些间距或缩放应重新设计？接下来看看悬停如何在这组基础姿态上加入临时反馈：[悬停与邻牌让位](02-hover.html)。

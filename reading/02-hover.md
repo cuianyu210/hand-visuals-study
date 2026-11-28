@@ -1,153 +1,58 @@
 ---
 layout: page
-title: 02 悬停与邻牌让位
+title: 02 焦点如何改变整副手牌
 chapter: 2
 subtitle: 跟随鼠标悬停事件，理解卡牌抬高、邻牌让位与显示层级。
 category: 交互
 ---
 
-阅读顺序：基类连接 Hitbox 信号 → 子类转发悬停事件 → 手牌容器刷新布局 → 子类处理显示层级和提示框。
+悬停反馈的价值不在于“把一张牌放大”，而在于让用户立刻知道系统当前关注哪一个对象。手牌原本有一组稳定的基础布局；当某张牌获得焦点时，系统暂时增加一层关注状态：焦点牌更清楚、更靠前，邻牌为它让出阅读空间，其他牌仍保持自己的顺序。离开后撤销这层状态，回到同一套基础规则。
 
-悬停牌在 `RefreshLayout` 中立即转正并设为 `Vector2.One`；Y 位置也直接抬高，X 位置通过目标动画过渡。其他牌按照与悬停索引的距离让位：相隔 1、2、3 张分别偏移 75、50、25 个局部坐标单位；相隔 4 张及以上不偏移。
+## 让事件只改变状态
 
-`NHandCardHolder.DoCardHoverEffects` 把悬停牌的 `ZIndex` 设为 1，避免被其他牌遮住。这里没有调用基类同名方法，因此不要把基类的通用缩放 Tween 当成手牌的实际执行路径。
+一个清晰的事件链可以分成四步：命中区域报告进入或离开；卡牌容器把事件转换成“我被关注”信号；手牌控制器记录当前的焦点索引；布局控制器重新计算所有牌的目标姿态。这样，命中区域不需要知道整副牌怎样排列，牌面也不需要直接修改邻居。
 
-完整的布局方法在 [01 布局与位置表](01-layout.html) 中。
+状态本身可以很小：`focusedIndex = -1` 表示没有焦点，其他值表示当前关注的牌。悬停进入时写入索引，悬停离开时清空索引，然后统一调用一次刷新。刷新函数应当是可重复执行的：同样的牌数、顺序和焦点，得到同样的结果。这个性质比在事件里到处做增量修补更容易维护。
 
-## ConnectSignals
+## 基础布局叠加焦点偏移
 
-来源：[src/Core/Nodes/Cards/Holders/NCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NCardHolder.cs.txt)，原文件第 80–100 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+不要为“悬停布局”再写一套完整位置表。更容易调试的做法是先取得基础姿态，再计算焦点带来的增量：
 
-```csharp
-protected void ConnectSignals()
-{
-	if (CardNode != null)
-	{
-		CardNode.Position = Vector2.Zero;
-	}
-	Connect(Control.SignalName.FocusEntered, Callable.From(OnFocus));
-	Connect(Control.SignalName.FocusExited, Callable.From(OnUnfocus));
-	_hitbox = GetNode<NClickableControl>("%Hitbox");
-	_hitbox.Connect(NClickableControl.SignalName.Focused, Callable.From<NClickableControl>(delegate
-	{
-		OnFocus();
-	}));
-	_hitbox.Connect(NClickableControl.SignalName.Unfocused, Callable.From<NClickableControl>(delegate
-	{
-		OnUnfocus();
-	}));
-	_hitbox.Connect(NClickableControl.SignalName.MousePressed, Callable.From<InputEvent>(OnMousePressed));
-	_hitbox.Connect(NClickableControl.SignalName.MouseReleased, Callable.From<InputEvent>(OnMouseReleased));
-	Connect(Node.SignalName.ChildExitingTree, Callable.From<Node>(OnChildExitingTree));
+```cpp
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+
+struct Pose { double x{}, y{}, angle{}, scale{0.8}; };
+struct FocusStyle { double lift{54.0}; double spread{100.0}; };
+
+Pose applyFocus(Pose base, std::size_t index, int focused,
+                FocusStyle style = {}) {
+    if (focused < 0) return base;
+    const int distance = std::abs(static_cast<int>(index) - focused);
+    if (static_cast<int>(index) == focused) {
+        base.y -= style.lift;
+        base.angle = 0.0;
+        base.scale = 1.0;
+        return base;
+    }
+    const double weight = std::max(0.0, 1.0 - distance / 4.0);
+    base.x += (index < static_cast<std::size_t>(focused) ? -1.0 : 1.0)
+              * style.spread * weight;
+    return base;
 }
 ```
 
-## OnFocus
+这里的 `spread` 是可以调参的设计变量，不应被误解为固定标准。当前原理中的典型阶梯是：相隔 1 张让位约 75 个局部单位，相隔 2 张约 50，相隔 3 张约 25，距离更远时不再偏移。也可以改成平滑衰减，或者根据卡牌宽度和视口大小动态计算。关键是焦点牌的视觉变化和邻牌让位使用同一个焦点索引，避免两套规则互相打架。
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 162–166 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+这段示意约定 Y 轴向下，调用方先确认 `index` 和非负的 `focused` 都在当前手牌范围内。每次都传入重新计算的基础姿态，不能把已经抬高的结果再当作基础叠加，否则每刷新一次，卡牌就会继续向上漂。
 
-```csharp
-protected override void OnFocus()
-{
-	EmitSignal(SignalName.HolderFocused, this);
-	base.OnFocus();
-}
-```
+## 谁负责什么
 
-## OnUnfocus
+手牌控制器负责“整副牌的关系”：焦点是谁、所有牌的新目标在哪里、牌的前后顺序怎样安排。单张卡牌容器负责“自己的呈现”：应用目标位置、旋转和缩放，决定是否显示提示或 hover 装饰。渲染层负责“看起来怎样”：高亮、阴影和透明度属于视觉反馈。这个边界可以让未来的键盘导航、手柄焦点和鼠标悬停复用同一套布局刷新，而不用复制逻辑。
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 168–172 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+焦点牌通常要提高显示层级，否则它可能被左右牌遮住。层级调整也应是焦点状态的结果，而不是鼠标事件直接修改一堆节点。拖动开始后，焦点、命中区域和拖动状态之间还会产生竞争关系；可以把它们视为明确的状态机，规定“拖动中不接受普通悬停”，这样用户不会看到牌一边被拖动、一边又被邻牌布局拉走。
 
-```csharp
-protected override void OnUnfocus()
-{
-	EmitSignal(SignalName.HolderUnfocused, this);
-	base.OnUnfocus();
-}
-```
+清空焦点也要确认事件属于谁。例如先收到 B 的进入事件，再收到 A 的离开事件，此时 A 的离开不能清掉 B 的焦点。控制器应确认“当前焦点仍是 A”才清空；牌序可能变化时，用稳定的卡牌身份保存焦点，再在计算布局时换成索引。
 
-## OnHolderFocused
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 378–384 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private void OnHolderFocused(NHandCardHolder holder)
-{
-	FocusedHolder = holder;
-	_lastFocusedHolderIdx = holder.GetIndex();
-	RunManager.Instance.HoveredModelTracker.OnLocalCardHovered(FocusedHolder.CardModel);
-	RefreshLayout();
-}
-```
-
-## OnHolderUnfocused
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 386–391 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private void OnHolderUnfocused(NHandCardHolder holder)
-{
-	FocusedHolder = null;
-	RunManager.Instance.HoveredModelTracker.OnLocalCardUnhovered();
-	RefreshLayout();
-}
-```
-
-## OnFocus
-
-来源：[src/Core/Nodes/Cards/Holders/NCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NCardHolder.cs.txt)，原文件第 200–204 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-protected virtual void OnFocus()
-{
-	_isHovered = true;
-	RefreshFocusState();
-}
-```
-
-## OnUnfocus
-
-来源：[src/Core/Nodes/Cards/Holders/NCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NCardHolder.cs.txt)，原文件第 219–224 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-protected virtual void OnUnfocus()
-{
-	_isHovered = false;
-	_currentPressedAction = null;
-	RefreshFocusState();
-}
-```
-
-## RefreshFocusState
-
-来源：[src/Core/Nodes/Cards/Holders/NCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NCardHolder.cs.txt)，原文件第 226–233 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-protected void RefreshFocusState()
-{
-	if (_isFocused != CanBeFocused)
-	{
-		_isFocused = CanBeFocused;
-		DoCardHoverEffects(_isFocused);
-	}
-}
-```
-
-## DoCardHoverEffects
-
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 187–198 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-protected override void DoCardHoverEffects(bool isHovered)
-{
-	base.ZIndex = (isHovered ? 1 : 0);
-	if (isHovered)
-	{
-		CreateHoverTips();
-	}
-	else
-	{
-		ClearHoverTips();
-	}
-}
-```
+只有焦点真的变化才刷新；卡牌已移除或正在拖动时，不再接受旧悬停事件。这些是可补充的保护措施。下一篇会继续解释：哪些属性可以立即切换，哪些适合平滑追踪目标：[平滑动画](03-motion.html)。

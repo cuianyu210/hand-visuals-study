@@ -1,7 +1,10 @@
 ---
 layout: default
 ---
-{% assign current_chapter = site.data.chapters | where: 'number', page.chapter | first %}
+{% assign current_chapter = nil %}
+{% if page.chapter %}
+  {% assign current_chapter = site.data.chapters | where: 'number', page.chapter | first %}
+{% endif %}
 <div class="page-shell content-width">
   <nav class="breadcrumbs" aria-label="当前位置">
     <a href="{{ '/' | relative_url }}">首页</a>
@@ -21,7 +24,7 @@ layout: default
       <div class="article-meta">
         <span class="category-tag">{{ page.category | escape }}</span>
         <span>第 {{ page.chapter }} 篇 / 共 {{ site.data.chapters.size }} 篇</span>
-        <a href="{{ '/original/index.html' | relative_url }}">查看源码快照 <span aria-hidden="true">↗</span></a>
+        <a href="{{ '/reading/index.html' | relative_url }}#reading-guide">设计原理 · C++ 示意</a>
       </div>
     {% endif %}
   </header>
@@ -46,7 +49,7 @@ layout: default
           <p class="sidebar-label">本文目录</p>
           <ol data-toc></ol>
         </nav>
-        <a class="sidebar-source-link" href="{{ '/original/index.html' | relative_url }}">浏览源码快照 <span aria-hidden="true">↗</span></a>
+        <a class="sidebar-source-link" href="{{ '/reading/index.html' | relative_url }}#design-map">回看整体设计 <span aria-hidden="true">↗</span></a>
       </aside>
 
       <div class="reader-main">
@@ -76,9 +79,9 @@ layout: default
               <strong>{{ next_chapter.title | escape }}</strong>
             </a>
           {% else %}
-            <a class="pagination-link pagination-link--next" href="{{ '/original/index.html' | relative_url }}">
-              <span class="pagination-label">继续探索 <span aria-hidden="true">→</span></span>
-              <strong>浏览完整源码快照</strong>
+            <a class="pagination-link pagination-link--next" href="{{ '/reading/index.html' | relative_url }}#design-map">
+              <span class="pagination-label">回看全局 <span aria-hidden="true">→</span></span>
+              <strong>把五个设计问题串起来</strong>
             </a>
           {% endif %}
         </nav>

@@ -1,40 +1,40 @@
 - number: 1
-  title: 布局与位置表
+  title: 从顺序到姿态
   url: /reading/01-layout.html
   category: 布局
   filter: layout
   label: LAYOUT
-  description: 一副手牌如何展开成自然的扇形？从位置表出发，读懂牌数、索引与旋转角度的关系。
-  keywords: HandPosHelper · RefreshLayout
+  description: 顺序与布局分开管理后，手牌控制器如何把牌数和索引转成一组协调的目标姿态？
+  keywords: 映射 · 对称 · 约束
 - number: 2
-  title: 悬停与邻牌让位
+  title: 焦点如何改变整副手牌
   url: /reading/02-hover.html
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 鼠标移入，一张牌抬起，旁边的牌轻轻让开。沿着信号传递，拆解这一瞬间的反馈。
-  keywords: Hitbox · Focus · ZIndex
+  description: 焦点不只是单张牌放大，而是一种会让整副手牌重新安排阅读空间的状态。
+  keywords: 事件 · 状态 · 让位
 - number: 3
-  title: 平滑动画
+  title: 让当前状态追上目标
   url: /reading/03-motion.html
   category: 动效
   filter: motion
   label: MOTION
-  description: 位置、角度、缩放如何追上各自的目标？理解逐帧插值，让每一次状态切换更顺滑。
-  keywords: Lerp · Tween · Async
+  description: 把当前值和目标值分开管理，布局就能持续改变目标，动画则负责平滑地追上。
+  keywords: 目标 · 插值 · 取消
 - number: 4
-  title: 拖动与取消
+  title: 拖动：一次控制权交接
   url: /reading/04-drag.html
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 从手牌中拿起一张牌，跟随鼠标、选择目标，再回到原位。梳理完整的拖动生命周期。
-  keywords: Reparent · Targeting · Return
+  description: 拿起、选择、确认或取消，都意味着卡牌的控制者在变化；每条退出路径都要收尾。
+  keywords: 状态机 · 阈值 · 恢复
 - number: 5
-  title: 高亮与场景结构
+  title: 状态、事件与视觉反馈
   url: /reading/05-highlight-and-scenes.html
   category: 视觉
   filter: visual
   label: VISUAL
-  description: 从边框微光到命中区域，连接 Shader、节点层级与局部坐标，理解视觉效果背后的结构。
-  keywords: Shader · SDF · Scene
+  description: 描边表达持续状态，闪光表达一次事件；不同变化来源需要清楚的视觉职责边界。
+  keywords: 状态 · 参数 · 坐标

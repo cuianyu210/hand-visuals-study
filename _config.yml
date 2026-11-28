@@ -1,5 +1,5 @@
 title: 手牌札记
-description: 从布局到反馈，拆解 Godot 手牌交互的每一个细节。
+description: 以手牌交互为例学习设计思想，用少量 C++ 示意讲清布局、状态与反馈。
 url: "https://cuianyu210.github.io"
 baseurl: "/hand-visuals-study"
 lang: zh-CN

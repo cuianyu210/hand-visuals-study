@@ -1,231 +1,72 @@
 ---
 layout: page
-title: 03 平滑动画
+title: 03 让当前状态追上目标
 chapter: 3
-subtitle: 拆解逐帧插值，让位置、角度与缩放平滑地接近目标。
+subtitle: 让当前状态追上目标状态，理解连续反馈为什么比瞬间跳变更自然。
 category: 动效
 ---
 
-`SetTargetPosition / SetTargetAngle / SetTargetScale` 负责更新目标，取消同属性上一次动画，再启动新的异步循环。循环每帧插值，接近目标时直接对齐并退出。
+手牌动画最值得学习的地方，不是某个引擎函数，而是一个清晰的分工：布局系统只负责回答“这张牌最终应该在哪里”，动画系统负责回答“它怎样抵达那里”。只要目标位置、角度和缩放发生变化，卡牌就沿着自己的轨道追过去。布局可以在下一帧再次改目标，动画也不需要知道变化是由悬停、拖动还是牌数变化造成的。
 
-位置、角度、缩放分别使用 `delta * 7`、`delta * 10`、`delta * 8` 作为插值权重。这种实现每帧消除剩余差值的一部分，没有固定的完成时长；手牌整体进出场则使用有固定时长的 Tween。
+## 把状态拆成当前与目标
 
-`SetAngleInstantly / SetScaleInstantly` 先取消旧动画再直接赋值。它们用于悬停、拖动等需要立即切换的状态。
+一张牌至少有两组变换数据：当前值是屏幕此刻正在显示的状态，目标值是布局或交互系统刚刚计算出的结果。位置、旋转和缩放都适合独立保存这两组值。这样做有两个好处：布局不会被动画进度阻塞，动画也不会反过来修改布局规则。
 
-`AnimPosition` 还包含命中区域的启用逻辑：抽到手牌、距离仍很远时暂时禁用 Hitbox，靠近目标后恢复。异步等待辅助方法可查 [NodeUtil.cs](../original/src/Core/Nodes/GodotExtensions/NodeUtil.cs.txt)。
+例如五张牌变成六张牌时，所有牌的目标位置都会重新计算。当前值仍然保持上一帧的位置，于是画面表现为“重新排队”，而不是全部瞬移。悬停某张牌时，也只需要替换目标位置、目标角度和目标缩放。
 
-若自己实现简化 Demo，可以把“目标位置、目标角度、目标缩放”保存在卡牌节点，在 `_Process(delta)` 中统一更新；这是移植建议，不是本包对原代码的改写。
+## 每帧消除一部分误差
 
-## SetTargetPosition
+最常见的做法是逐帧向目标靠近。设当前值为 `current`，目标值为 `target`，每帧更新：
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 223–229 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+**下一帧的值 = 当前值 +（目标值 − 当前值）× 本帧追赶比例。**
 
-```csharp
-public void SetTargetPosition(Vector2 position)
-{
-	_targetPosition = position;
-	_positionCancelToken?.Cancel();
-	_positionCancelToken = new CancellationTokenSource();
-	TaskHelper.RunSafely(AnimPosition(_positionCancelToken));
-}
+这是一种指数逼近：距离目标很远时移动明显，接近目标后自然放慢。位置、角度、缩放可以使用不同速度，因为位置通常需要稳，角度变化可以更快，缩放则要避免跳动。实际项目中的位置、角度和缩放就是分开的更新通道；这里的关键不是具体数字，而是每个通道都拥有自己的节奏和结束条件。
+
+下面的 C++17 示例只描述一个数值通道，例如卡牌的横坐标。它把原理缩成“保存当前值与目标值，每帧更新一次”，并非原项目的逐行翻译：
+
+```cpp
+#include <algorithm>
+#include <cmath>
+
+struct MotionChannel {
+    float current = 0.0f;
+    float target = 0.0f;
+    float speed = 8.0f;
+    float tolerance = 0.1f;
+
+    void tick(float deltaSeconds) {
+        const float weight = std::clamp(speed * deltaSeconds, 0.0f, 1.0f);
+        current += (target - current) * weight;
+        if (std::abs(target - current) < tolerance) current = target;
+    }
+    void snapTo(float value) { current = target = value; }
+};
 ```
 
-## SetTargetAngle
+例如横坐标从 0 追向 100，每帧追赶 20% 的剩余距离，就会依次到达 20、36、48.8。每次前进的距离变小，视觉上就会逐渐减速。示例的 `std::clamp` 限制追赶比例：帧时间突然变大时，权重不会超过 1；接近后直接对齐目标，则避免无限逼近却一直不结束。
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 211–217 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+位置、角度和缩放可以各自拥有通道，分别调速度与误差阈值。二维位置需要同时处理 X 与 Y；角度跨过一整圈时，还需要按约定选择旋转方向，而不是直接照搬横坐标的差值。
 
-```csharp
-public void SetTargetAngle(float angle)
-{
-	_targetAngle = angle;
-	_angleCancelToken?.Cancel();
-	_angleCancelToken = new CancellationTokenSource();
-	TaskHelper.RunSafely(AnimAngle(_angleCancelToken));
-}
-```
+## 新目标要替换旧动画
 
-## SetTargetScale
+鼠标快速扫过几张牌时，目标会连续改变。如果每次都启动一个新循环，却不取消旧循环，多个循环会同时写入同一个属性，结果就是抖动、回弹或旧状态覆盖新状态。可靠的策略是：每个动画通道只允许一个当前执行者；收到新目标时，取消旧任务，或者让旧任务发现自己的版本号已经过期后自行退出。
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 236–242 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+上面的模型只保留一个每帧更新入口，改目标就是替换 `target`。如果采用每次启动异步动画的方式，就需要先取消旧任务，再让新任务接管。两种实现都要满足同一个约束：**同一属性只有一个当前写入者，新的交互意图替换旧目标。**
 
-```csharp
-public void SetTargetScale(Vector2 scale)
-{
-	_targetScale = scale;
-	_scaleCancelToken?.Cancel();
-	_scaleCancelToken = new CancellationTokenSource();
-	TaskHelper.RunSafely(AnimScale(_scaleCancelToken));
-}
-```
+立即设置时也要同步目标。示例的 `snapTo` 同时修改 `current` 和 `target`；只改当前值而保留旧目标，下一帧就会被重新拉回去。
 
-## SetAngleInstantly
+## 指数逼近和固定时长
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 248–252 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+逐帧逼近适合手牌布局，因为用户的输入会持续改变目标；它不会因为中途改目标而重新计算一段固定时间线。缺点是不同帧率下体感可能略有差异，而且速度参数越大越容易显得生硬。
 
-```csharp
-public void SetAngleInstantly(float setAngle)
-{
-	_angleCancelToken?.Cancel();
-	base.RotationDegrees = setAngle;
-}
-```
+固定时长的补间动画适合“手牌整体出现”“界面收起”这类动作。它按预设的 0.3 秒或 0.8 秒时间线完成过渡，实际画面仍在帧更新时呈现；中途换目标则要重新定义起点和剩余时长。选择方式取决于交互需要持续追踪，还是按一个明确节奏收尾。
 
-## SetScaleInstantly
+## 立即切换也需要规则
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 258–262 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
+悬停牌转正、拖动牌脱离扇形时，某些属性需要立即切换，否则卡牌会短暂处于错误状态。例如拖动开始后仍保持扇形角度，会让牌像被布局系统拽住。立即切换前仍要先停止对应通道的旧动画；只改显示值而不清理旧写入者，会制造下一帧的反跳。
 
-```csharp
-public void SetScaleInstantly(Vector2 setScale)
-{
-	_scaleCancelToken?.Cancel();
-	base.Scale = setScale;
-}
-```
+命中区域也可以跟随动画阶段切换：牌离目标很远时暂时关闭命中，接近后再打开，避免玩家在移动中的牌上误触。这个判断属于交互策略，应与视觉动画的距离阈值分开调节。
 
-## StopAnimations
+## 一个练习
 
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 267–272 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private void StopAnimations()
-{
-	_angleCancelToken?.Cancel();
-	_positionCancelToken?.Cancel();
-	_scaleCancelToken?.Cancel();
-}
-```
-
-## AnimPosition
-
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 317–338 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private async Task AnimPosition(CancellationTokenSource cancelToken)
-{
-	while (!cancelToken.IsCancellationRequested)
-	{
-		base.Position = base.Position.Lerp(_targetPosition, (float)GetProcessDeltaTime() * 7f);
-		float num = Mathf.Abs(base.Position.X - _targetPosition.X);
-		if (!base.Hitbox.IsEnabled && num < 200f)
-		{
-			base.Hitbox.SetEnabled(enabled: true);
-		}
-		if (base.Position.DistanceSquaredTo(_targetPosition) < 1f)
-		{
-			base.Position = _targetPosition;
-			return;
-		}
-		await this.AwaitProcessFrameNonThrowing(cancelToken);
-	}
-	if (this.IsValid() && !base.Hitbox.IsEnabled && base.Position.DistanceSquaredTo(_targetPosition) < 200f)
-	{
-		base.Hitbox.SetEnabled(enabled: true);
-	}
-}
-```
-
-## AnimAngle
-
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 279–291 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private async Task AnimAngle(CancellationTokenSource cancelToken)
-{
-	while (!cancelToken.IsCancellationRequested)
-	{
-		base.RotationDegrees = Mathf.Lerp(base.RotationDegrees, _targetAngle, (float)GetProcessDeltaTime() * 10f);
-		if (Mathf.Abs(base.RotationDegrees - _targetAngle) < 0.1f)
-		{
-			base.RotationDegrees = _targetAngle;
-			break;
-		}
-		await this.AwaitProcessFrameNonThrowing(cancelToken);
-	}
-}
-```
-
-## AnimScale
-
-来源：[src/Core/Nodes/Cards/Holders/NHandCardHolder.cs](../original/src/Core/Nodes/Cards/Holders/NHandCardHolder.cs.txt)，原文件第 298–310 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private async Task AnimScale(CancellationTokenSource cancelToken)
-{
-	while (!cancelToken.IsCancellationRequested)
-	{
-		base.Scale = base.Scale.Lerp(_targetScale, (float)GetProcessDeltaTime() * 8f);
-		if (Mathf.Abs(_targetScale.X - base.Scale.X) < 0.002f)
-		{
-			base.Scale = _targetScale;
-			break;
-		}
-		await this.AwaitProcessFrameNonThrowing(cancelToken);
-	}
-}
-```
-
-## AnimIn
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 942–948 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-public void AnimIn()
-{
-	_animOutTween?.Kill();
-	_animEnableTween?.Kill();
-	_animInTween = CreateTween();
-	_animInTween.TweenProperty(this, "position", _showPosition, 0.800000011920929).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Expo);
-}
-```
-
-## AnimOut
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 953–960 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-public void AnimOut()
-{
-	CancelHandSelectionIfNecessary();
-	_animInTween?.Kill();
-	_animEnableTween?.Kill();
-	_animOutTween = CreateTween();
-	_animOutTween.TweenProperty(this, "position", _hidePosition, 0.800000011920929).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Back);
-}
-```
-
-## AnimDisable
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 965–975 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private void AnimDisable()
-{
-	if (!_isDisabled)
-	{
-		_animEnableTween = CreateTween().SetParallel();
-		_animEnableTween.TweenProperty(this, "position", _disablePosition, 0.2).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-		_animEnableTween.TweenProperty(this, "modulate", _disableModulate, 0.2).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-		_isDisabled = true;
-		DisableControllerNavigation();
-	}
-}
-```
-
-## AnimEnable
-
-来源：[src/Core/Nodes/Combat/NPlayerHand.cs](../original/src/Core/Nodes/Combat/NPlayerHand.cs.txt)，原文件第 980–991 行。以下是原方法逐行摘录，仅去掉最外层一级缩进。
-
-```csharp
-private void AnimEnable()
-{
-	if (_isDisabled)
-	{
-		_animEnableTween = CreateTween().SetParallel();
-		_animEnableTween.TweenProperty(this, "position", _showPosition, 0.2).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-		_animEnableTween.TweenProperty(this, "modulate", Colors.White, 0.2).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-		_isDisabled = false;
-		EnableControllerNavigation();
-		DefaultFocusedControl.TryGrabFocus();
-	}
-}
-```
+假设一张牌从左侧飞入手牌，同时鼠标在最后 0.2 秒移到它上面。请写出三条目标变化记录，并说明哪一个通道应该立即切换、哪两个通道应该继续追踪。下一章会把这种“目标变化”接到拖动状态机上：牌如何暂时离开布局，又怎样在取消后回到正确的位置。

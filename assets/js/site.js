@@ -121,6 +121,9 @@
     }
 
     const languageNames = {
+      cpp: "C++",
+      cxx: "C++",
+      cplusplus: "C++",
       cs: "C#",
       csharp: "C#",
       gdscript: "GDScript",

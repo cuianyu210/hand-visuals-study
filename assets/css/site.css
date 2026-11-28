@@ -2267,6 +2267,42 @@ button {
     gap: 12px;
   }
 }
+.prose .principle-flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+.prose .principle-flow li {
+  margin: 0;
+  padding: 17px 19px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f0f4e9;
+}
+.principle-flow li > span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.principle-flow strong {
+  display: block;
+  margin: 5px 0;
+  font-size: 15px;
+  color: var(--green-dark);
+}
+.principle-flow p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+@media (max-width: 640px) {
+  .prose .principle-flow {
+    grid-template-columns: 1fr;
+  }
+}
 .series-nav,
 .toc {
   min-width: 0;
