@@ -6,9 +6,9 @@ layout: default
     <div class="hero-copy">
       <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> GODOT + RUST · 从第一张牌开始</p>
       <h1 id="hero-title">从第一张牌，<br>做出<span>交互的手感。</span></h1>
-      <p class="hero-description">从一张静止的牌开始，亲手加上排列、悬停和拖动。<br class="desktop-break">每次改一块规则，运行就能看见下一步的变化。</p>
+      <p class="hero-description">制作一副能展开、拖动和打出的手牌。<br class="desktop-break">用 Rust 编写交互规则，在 Godot 中运行和调整。</p>
       <div class="hero-actions"><a class="button button-primary" href="{{ '/reading/00-first-card.html' | relative_url }}">运行第一张牌 <span aria-hidden="true">↗</span></a><a class="text-link" href="#notes">查看制作步骤 <span aria-hidden="true">↓</span></a></div>
-      <div class="hero-meta"><span>01 <small>个持续完善的工程</small></span><span class="meta-divider" aria-hidden="true"></span><span>05 <small>步交互实现</small></span></div>
+      <div class="hero-meta"><span>01 <small>个实操工程</small></span><span class="meta-divider" aria-hidden="true"></span><span>05 <small>步交互实现</small></span></div>
     </div>
     <div class="hero-visual hand-demo" data-active="2">
       <div class="demo-topline"><span><i aria-hidden="true"></i> THE ANATOMY OF A HAND</span><span>FIG. 01</span></div>
@@ -22,12 +22,12 @@ layout: default
         </button>
         {% endfor %}
       </div>
-      <div class="demo-caption"><div><span class="demo-label">交互示意</span><strong data-demo-title>让当前状态追上目标</strong></div><span class="demo-code" data-demo-description>目标 · 插值 · 取消</span></div>
+      <div class="demo-caption"><div><span class="demo-label">交互示意</span><strong data-demo-title>让当前状态追上目标</strong></div><span class="demo-code" data-demo-description>当前值 · 目标值 · 追踪</span></div>
       <p class="demo-hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m5 2 10 9-6 1-3 5Z"/></svg>试着悬停或点按卡牌</p>
     </div>
   </section>
   <section class="notes-section" id="notes" aria-labelledby="notes-title">
-    <div class="section-heading"><div><p class="eyebrow">THE NOTEBOOK</p><h2 id="notes-title">让手牌，一步步动起来<span class="heading-dot">.</span></h2></div><span class="section-count" data-result-count aria-live="polite">5 篇笔记</span></div>
+    <div class="section-heading"><div><p class="eyebrow">THE NOTEBOOK</p><h2 id="notes-title">手牌交互的五个步骤<span class="heading-dot">.</span></h2></div><span class="section-count" data-result-count aria-live="polite">5 篇笔记</span></div>
     <div class="notes-grid">
       <div class="notes-main">
         <div class="filter-bar" role="group" aria-label="按主题筛选文章"><button type="button" data-filter="all" aria-pressed="true">全部笔记 <span>05</span></button><button type="button" data-filter="layout" aria-pressed="false">布局</button><button type="button" data-filter="interaction" aria-pressed="false">交互</button><button type="button" data-filter="motion" aria-pressed="false">动效</button><button type="button" data-filter="visual" aria-pressed="false">视觉</button></div>
@@ -47,10 +47,10 @@ layout: default
       <aside class="home-sidebar" aria-label="阅读指南">
         <section class="start-here"><span class="sidebar-icon" aria-hidden="true">↳</span><p class="eyebrow">START HERE</p><h3>第一次来？</h3><p>先编译起步工程，给第一张牌取个名字，再逐章增加交互。</p><a href="{{ '/reading/00-first-card.html' | relative_url }}">从第 0 步开始 <span aria-hidden="true">→</span></a></section>
         <section class="reading-route"><h3 class="sidebar-label">制作路线</h3><ol>{% for chapter in site.data.chapters %}<li><a href="{{ chapter.url | relative_url }}"><span class="route-number">0{{ chapter.number }}</span><span>{{ chapter.title }}</span><span class="route-arrow" aria-hidden="true">↗</span></a></li>{% endfor %}</ol></section>
-        <section class="about-notes"><h3 class="sidebar-label">关于这份笔记</h3><p>用 Godot 与 Rust 制作一个独立的手牌界面，理解布局、输入与表现怎样配合。</p><p>每章包含具体改动、运行检查和可恢复的对照文件。</p><div class="tech-labels"><span>Godot</span><span>Rust</span><span>GDExtension</span></div></section>
+        <section class="about-notes"><h3 class="sidebar-label">关于这份笔记</h3><p>Godot 负责绘制和输入，Rust 保存手牌状态并计算布局与动画。</p><p>配套工程从单张牌开始，checkpoints 目录保存各章的完成版本。</p><div class="tech-labels"><span>Godot</span><span>Rust</span><span>GDExtension</span></div></section>
         <a class="source-callout" href="{{ '/reading/index.html' | relative_url }}#design-map"><span class="source-icon" aria-hidden="true">↳</span><span><strong>完整制作路线</strong><small>从输入，到状态，再到画面</small></span><span aria-hidden="true">↗</span></a>
       </aside>
     </div>
   </section>
-  <section class="closing-note"><span class="closing-symbol" aria-hidden="true">✳</span><div><h2>好的手感，来自明确的设计选择。</h2><p>想清楚谁负责什么，再决定怎样实现。</p></div><a class="text-link" href="{{ '/reading/index.html' | relative_url }}#design-map">回看整体设计 <span aria-hidden="true">↗</span></a></section>
+  <section class="closing-note"><span class="closing-symbol" aria-hidden="true">✳</span><div><h2>输入、布局与画面</h2><p>鼠标事件更新状态，布局计算目标，动画更新当前姿态。</p></div><a class="text-link" href="{{ '/reading/index.html' | relative_url }}#design-map">回看整体设计 <span aria-hidden="true">↗</span></a></section>
 </div>

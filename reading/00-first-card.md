@@ -6,11 +6,11 @@ subtitle: 编译一次 Rust，运行一次 Godot，再把卡牌标题改成自�
 outcome: 屏幕上出现一张牌，标题来自你刚刚修改的 Rust 文件。
 ---
 
-先做出一张能看见的牌。接下来的五章会在这份工程里继续添加扇形排列、悬停、动画、拖动与出牌反馈；每完成一章，重新运行就能看见变化。
+起步工程只有一张静止的牌。后续章节会在同一个工程中加入扇形排列、悬停、动画、拖动和出牌反馈。
 
-## 准备两样工具
+## 工具与版本
 
-这条路线使用 **Godot 4.5.1 标准版**和 **Rust 1.94 或更新的稳定版**。工程固定了 `godot` crate 的 `0.5.6` 版本与 `api-4-5` 接口。Godot 负责窗口、绘制和输入，Rust 负责卡牌的状态与变化。
+工程使用 **Godot 4.5.1 标准版**和 **Rust 1.94 或更新的稳定版**。依赖固定为 `godot` crate  `0.5.6` 版本与 `api-4-5` 接口。Godot 负责窗口、绘制和输入，Rust 负责卡牌的状态与变化。
 
 1. 从 [Godot 4.5.1 下载页](https://godotengine.org/download/archive/4.5.1-stable/) 获取与你的系统匹配的标准版，解压后可以直接启动。
 2. 按 [Rust 安装页](https://www.rust-lang.org/tools/install) 安装稳定工具链。Windows 使用默认的 MSVC 工具链；安装器若提示缺少编译工具，安装 Visual Studio Build Tools 的“使用 C++ 的桌面开发”工作负载，并包含 Windows SDK。装完重新打开终端。
@@ -22,7 +22,7 @@ rustc --version
 cargo --version
 ```
 
-两条命令都应返回版本号，`rustc` 的版本至少为 `1.94`。不熟悉 Rust 也可以从这里开始：本篇只改一段文本，下一章才接触函数和数值。
+两条命令都应返回版本号，`rustc` 的版本至少为 `1.94`。
 
 ## 1. 拿到起步工程
 
@@ -50,7 +50,7 @@ hand-notes-practice/
 
 ## 2. 编译，然后打开 Godot
 
-**先编译，再导入项目。** 在解压目录的 `rust` 文件夹打开终端。Windows 可以进入这个文件夹，在资源管理器地址栏输入 `powershell` 后回车。执行：
+导入 Godot 项目前，先编译 Rust 动态库。在解压目录的 `rust` 文件夹打开终端。Windows 可以进入这个文件夹，在资源管理器地址栏输入 `powershell` 后回车。执行：
 
 ```sh
 cargo build --locked
@@ -62,7 +62,7 @@ cargo build --locked
 
 ![起步版运行画面：深色桌面下方只有一张 First card](../assets/images/rust-first-card.png)
 
-这时鼠标经过不会抬牌，按住也不能拖动。起步版只负责把第一张牌画出来。
+起步版尚未启用悬停与拖动，鼠标经过或按住卡牌都不会改变画面。
 
 ## 3. 给它取个名字
 
@@ -76,11 +76,11 @@ pub const CARD_TITLE: &str = "First card";
 
 回到刚才的 `rust` 终端，重新执行 `cargo build --locked`。成功后回到 Godot 按 **F5**。牌面现在应显示 `My first card`。
 
-**看到新标题，这一步就完成了。** 你修改的是 Rust 文件，屏幕上的变化证明编译结果已经被 Godot 加载。
+新标题出现在牌面上，说明 Godot 加载了这次编译的动态库。
 
-后面每章都沿用“F8 停止游戏 → 修改并保存 → `cargo build --locked` → F5 重新运行”的循环。通常可以保持 Godot 编辑器打开，F5 会启动使用新编译结果的游戏窗口。若修改了 Rust 注册类或扩展加载配置，先关闭编辑器，编译后再重新打开 `godot/project.godot`。
+修改 Rust 后，按“F8 停止游戏 → 修改并保存 → `cargo build --locked` → F5 重新运行”的顺序操作。通常可以保持 Godot 编辑器打开，F5 会启动使用新编译结果的游戏窗口。若修改了 Rust 注册类或扩展加载配置，先关闭编辑器，编译后再重新打开 `godot/project.godot`。
 
-## 没出现预期结果时
+## 常见问题
 
 | 看到的现象 | 先检查这里 |
 | --- | --- |
@@ -92,15 +92,15 @@ pub const CARD_TITLE: &str = "First card";
 | Windows 编译提示 DLL 正被占用 | 先停止游戏；仍被占用时，关闭 Godot 编辑器，编译后重新打开 `godot/project.godot`。 |
 | 标题还是旧的 | 确认改的是 `rust/src/lesson.rs`，而不是 `checkpoints` 下的对照文件；确认保存和重新编译都成功。 |
 
-## 这几个文件怎样连起来
+## 文件之间的关系
 
 `Cargo.toml` 把 Rust 工程编译成动态库；`hand_notes.gdextension` 告诉 Godot 到哪里加载它。`lib.rs` 注册一个名为 `HandTable` 的节点，`main.tscn` 使用这个节点作为主场景。节点在运行时读取卡牌数据，并调用 `lesson.rs` 中的规则得到画面。
 
-当前绘制和输入接线已经接好。下一章会从 `lesson.rs` 的 `layout` 函数开始，让一张牌变成五张，并排成一副扇形手牌。
+手牌的排列由 `lesson.rs` 中的 `layout` 函数决定。
 
 ## 恢复到检查点
 
-如果改乱了，先保留自己的改动，停止游戏。用 `checkpoints/00-first-card.rs` 替换 `rust/src/lesson.rs`，然后在 `rust` 目录依次运行：
+需要恢复起步状态时，先备份当前文件并停止游戏。用 `checkpoints/00-first-card.rs` 替换 `rust/src/lesson.rs`，然后在 `rust` 目录依次运行：
 
 ```sh
 cargo clean -p hand_notes
