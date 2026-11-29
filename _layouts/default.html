@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f8f5">
   <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
   <meta name="description" content="{{ page.subtitle | default: site.description | escape }}">
-  <meta property="og:type" content="{% if page.chapter or page.starter %}article{% else %}website{% endif %}">
+  <meta property="og:type" content="{% if page.chapter or page.reference %}article{% else %}website{% endif %}">
   <meta property="og:title" content="{{ page.title | escape }} · {{ site.title | escape }}">
   <meta property="og:description" content="{{ page.subtitle | default: site.description | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
@@ -17,7 +17,7 @@
 </head>
 <body class="{% if page.layout == 'home' %}home-page{% else %}reading-page{% endif %}">
   <a class="skip-link" href="#main-content">跳转到正文</a>
-  {% if page.chapter or page.starter %}<div class="reading-progress" data-reading-progress aria-hidden="true"></div>{% endif %}
+  {% if page.chapter or page.reference %}<div class="reading-progress" data-reading-progress aria-hidden="true"></div>{% endif %}
   <header class="site-header">
     <div class="header-inner content-width">
       <a class="brand" href="{{ '/' | relative_url }}" aria-label="手牌札记 首页">
@@ -27,7 +27,7 @@
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" aria-label="展开导航"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="site-nav" id="site-nav" aria-label="主导航">
         <a href="{{ '/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>首页</a>
-        <a href="{{ '/reading/index.html' | relative_url }}"{% if page.url contains '/reading/' %} aria-current="{% if page.chapter or page.starter %}true{% else %}page{% endif %}"{% endif %}>动手路线</a>
+        <a href="{{ '/reading/index.html' | relative_url }}"{% if page.url contains '/reading/' %} aria-current="{% if page.chapter or page.reference %}true{% else %}page{% endif %}"{% endif %}>Cookbook</a>
         <a href="{{ '/reading/index.html' | relative_url }}#design-map">设计思路</a>
         <span class="nav-divider" aria-hidden="true"></span>
         <a class="github-link" href="https://github.com/cuianyu210/hand-visuals-study" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 仓库"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82c.85 0 1.71.11 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a>
@@ -35,11 +35,11 @@
     </div>
   </header>
   <main id="main-content">{{ content }}</main>
-  {% if page.chapter or page.starter %}<button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部" hidden>↑</button>{% endif %}
+  {% if page.chapter or page.reference %}<button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部" hidden>↑</button>{% endif %}
   <footer class="site-footer content-width">
-    <div><a class="footer-brand" href="{{ '/' | relative_url }}">手牌札记 <span>HAND NOTES</span></a><p>Godot 与 Rust 手牌交互教程。</p></div>
-    <div class="footer-links"><a href="{{ '/reading/index.html' | relative_url }}">动手路线</a><a href="{{ '/original/index.html' | relative_url }}">源码附录</a><a href="https://github.com/cuianyu210/hand-visuals-study" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
-    <p class="footer-note">Godot + Rust · 从第一张牌开始</p>
+    <div><a class="footer-brand" href="{{ '/' | relative_url }}">手牌札记 <span>HAND NOTES</span></a><p>Godot 与 Rust 手牌交互 Cookbook。</p></div>
+    <div class="footer-links"><a href="{{ '/reading/index.html' | relative_url }}">Cookbook</a><a href="{{ '/original/index.html' | relative_url }}">源码附录</a><a href="https://github.com/cuianyu210/hand-visuals-study" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    <p class="footer-note">Godot + Rust · 按问题查阅</p>
   </footer>
 </body>
 </html>

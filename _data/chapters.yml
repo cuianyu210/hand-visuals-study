@@ -1,45 +1,45 @@
 - number: 1
-  title: 从顺序到姿态
+  title: 手牌的扇形排列
   url: /reading/01-layout.html
   category: 布局
   filter: layout
   label: LAYOUT
-  description: 一张牌放在正中间，五张牌怎样排成扇形？从位置和角度的计算开始。
-  outcome: 五张牌会排成一副扇形手牌。只留一张时，它仍在正中间。
-  keywords: 映射 · 对称 · 约束
+  description: 根据牌数和索引计算位置与角度，让一张牌居中，多张牌沿弧线排开。
+  outcome: 手牌左右对称。增减牌数后，位置和角度按同一套规则重新计算。
+  keywords: 索引 · 对称 · 弧线
 - number: 2
-  title: 焦点如何改变整副手牌
+  title: 悬停抬牌与邻牌让位
   url: /reading/02-hover.html
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 鼠标移到牌上，它就抬起来，旁边的牌也让开一些。移开鼠标后，再一起回到原位。
-  outcome: 鼠标指向哪张牌，哪张就抬起来，旁边的牌会为它让出空间。移开鼠标后，整副牌回到原位。
-  keywords: 事件 · 状态 · 让位
+  description: 用一个共享焦点决定哪张牌抬起，以及两侧的牌该让开多少。
+  outcome: 鼠标指向的牌抬起、转正，邻牌向两侧让开。鼠标移出手牌后，恢复原来的排列。
+  keywords: 焦点 · 抬牌 · 让位
 - number: 3
-  title: 让当前状态追上目标
+  title: 平滑移动与目标追踪
   url: /reading/03-motion.html
   category: 动效
   filter: motion
   label: MOTION
-  description: 牌知道该去哪里，但不必一下跳过去。让它每帧移动一点，抬起、转正和放大就连贯了。
-  outcome: 快速扫过几张牌时，抬起和放下都更流畅。鼠标停住后，牌也会慢慢停稳。
+  description: 目标位置可以随时变化，动画从当前位置继续移动，快速扫过手牌也不会突然跳回去。
+  outcome: 抬起、转正和放大连续变化。鼠标换到另一张牌时，尚未完成的移动也能自然接续。
   keywords: 当前值 · 目标值 · 追踪
 - number: 4
-  title: 拿起一张牌，再把它放回去
+  title: 拖动、取消与出牌
   url: /reading/04-drag.html
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 按住牌，让它跟着鼠标走。松开时，是回到手里还是打出去，由出牌区域决定。
-  outcome: 按住牌就能拖动，在出牌区内松开就能打出。想放回手里，可以在区域外松开，也可以按 Esc。
-  keywords: 拖动 · 松开 · 归位
+  description: 保持拿起时的偏移，松开时检查出牌条件，并统一处理取消后的归位。
+  outcome: 按住时卡牌跟随鼠标。条件满足时在出牌区松开即可打出，取消则回到手牌中。
+  keywords: 偏移 · 松开 · 归位
 - number: 5
-  title: 让出牌结果看得见
+  title: 可用描边与事件闪光
   url: /reading/05-highlight-and-scenes.html
   category: 视觉
   filter: visual
   label: VISUAL
-  description: 用描边告诉玩家哪些牌还能打出，再用短暂的闪光提醒一次变化或操作失败。
-  outcome: 能量不够时，牌会回到手里，补充能量后就能打出。闪光结束后，可用的牌仍保留描边。
+  description: 描边显示当前能否出牌，闪光提示刚发生的事件，两种效果各自更新。
+  outcome: 事件闪光消退后，仍能出牌的卡牌保留描边；能量不足的牌不会因闪光而显示为可用。
   keywords: 能量 · 描边 · 闪光

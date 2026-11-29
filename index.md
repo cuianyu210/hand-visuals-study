@@ -1,4 +1,4 @@
 ---
 layout: home
-title: 从第一张牌，做出交互的手感
+title: 手牌交互 Cookbook
 ---

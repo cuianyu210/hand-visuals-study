@@ -1,5 +1,5 @@
 title: 手牌札记
-description: 从第一张牌开始，用 Godot 与 Rust 逐步做出能悬停、拖动和出牌的手牌界面。
+description: Godot 与 Rust 手牌交互 Cookbook，按问题查找布局、悬停、动画、拖动和视觉反馈的做法。
 url: "https://cuianyu210.github.io"
 baseurl: "/hand-visuals-study"
 lang: zh-CN
@@ -14,7 +14,6 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
-  - practice/rust/target
-  - practice/godot/.godot
-  - practice/README.md
+  - practice
+  - assets/downloads
   - tools

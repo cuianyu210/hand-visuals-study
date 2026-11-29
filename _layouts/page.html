@@ -9,33 +9,32 @@ layout: default
   <nav class="breadcrumbs" aria-label="当前位置">
     <a href="{{ '/' | relative_url }}">首页</a>
     <span aria-hidden="true">/</span>
-    {% if page.chapter or page.starter %}
-      <a href="{{ '/reading/index.html' | relative_url }}">动手路线</a>
+    {% if page.chapter or page.reference %}
+      <a href="{{ '/reading/index.html' | relative_url }}">Cookbook</a>
       <span aria-hidden="true">/</span>
     {% endif %}
     <span aria-current="page">{{ current_chapter.title | default: page.title | escape }}</span>
   </nav>
 
   <header class="article-heading">
-    <p class="eyebrow">{% if page.chapter or page.starter %}HAND NOTES · GODOT + RUST{% else %}HAND NOTES · 学习路线{% endif %}</p>
+    <p class="eyebrow">HAND NOTES · COOKBOOK</p>
     <h1>{{ current_chapter.title | default: page.title | escape }}</h1>
     {% if page.subtitle %}<p class="article-subtitle">{{ page.subtitle | escape }}</p>{% endif %}
-    {% if page.chapter or page.starter %}
+    {% if page.chapter or page.reference %}
       <div class="article-meta">
-        <span class="category-tag">{{ page.category | default: '起步' | escape }}</span>
-        <span>{% if page.starter %}第 0 步 · 第一张牌{% else %}第 {{ page.chapter }} 步 / 共 {{ site.data.chapters.size }} 步{% endif %}</span>
-        <a href="{{ '/reading/index.html' | relative_url }}#reading-guide">查看完整路线</a>
+        <span class="category-tag">{{ page.category | escape }}</span>
+        <span>{% if page.reference %}坐标与数据{% else %}RECIPE {{ page.chapter | prepend: '0' | slice: -2, 2 }}{% endif %}</span>
+        <a href="{{ '/reading/index.html' | relative_url }}#reading-guide">按问题查找</a>
       </div>
     {% endif %}
   </header>
 
-  {% if page.chapter or page.starter %}
+  {% if page.chapter or page.reference %}
     <div class="reader-grid">
       <aside class="reader-sidebar" aria-label="阅读导航">
-        <nav class="series-nav" aria-label="系列章节">
-          <p class="sidebar-label">章节列表</p>
+        <nav class="series-nav" aria-label="Cookbook 条目">
+          <p class="sidebar-label">条目目录</p>
           <ol>
-            <li><a href="{{ '/reading/00-first-card.html' | relative_url }}"{% if page.starter %} aria-current="page"{% endif %}><span class="series-number">00</span><span>第一张牌</span></a></li>
             {% for chapter in site.data.chapters %}
               <li>
                 <a href="{{ chapter.url | relative_url }}"{% if chapter.number == page.chapter %} aria-current="page"{% endif %}>
@@ -44,60 +43,32 @@ layout: default
                 </a>
               </li>
             {% endfor %}
+            <li><a href="{{ '/reading/00-first-card.html' | relative_url }}"{% if page.reference %} aria-current="page"{% endif %}><span class="series-number" aria-hidden="true">↳</span><span>卡牌姿态与坐标</span></a></li>
           </ol>
         </nav>
         <nav class="toc" aria-label="本文目录" hidden>
           <p class="sidebar-label">本文目录</p>
           <ol data-toc></ol>
         </nav>
-        <a class="sidebar-source-link" href="{{ '/reading/index.html' | relative_url }}#design-map">回看整体设计 <span aria-hidden="true">↗</span></a>
+        <a class="sidebar-source-link" href="{{ '/reading/index.html' | relative_url }}#design-map">输入、状态与画面 <span aria-hidden="true">↗</span></a>
       </aside>
 
       <div class="reader-main">
-        <div class="lesson-result"><span>运行效果</span><p>{{ page.outcome | default: current_chapter.outcome | escape }}</p></div>
-        <article class="article-body prose">
-          {{ content }}
-        </article>
-
-        {% assign step_number = page.chapter | default: 0 %}
-        {% assign previous_number = step_number | minus: 1 %}
-        {% assign next_number = step_number | plus: 1 %}
-        {% assign previous_chapter = site.data.chapters | where: 'number', previous_number | first %}
-        {% assign next_chapter = site.data.chapters | where: 'number', next_number | first %}
-        <nav class="article-pagination" aria-label="相邻章节">
-          {% if previous_chapter %}
-            <a class="pagination-link pagination-link--previous" href="{{ previous_chapter.url | relative_url }}" rel="prev">
-              <span class="pagination-label"><span aria-hidden="true">←</span> 上一篇</span>
-              <strong>{{ previous_chapter.title | escape }}</strong>
-            </a>
-          {% elsif page.chapter == 1 %}
-            <a class="pagination-link pagination-link--previous" href="{{ '/reading/00-first-card.html' | relative_url }}" rel="prev">
-              <span class="pagination-label"><span aria-hidden="true">←</span> 上一步</span>
-              <strong>让第一张牌出现在屏幕上</strong>
-            </a>
-          {% else %}
-            <a class="pagination-link pagination-link--previous" href="{{ '/' | relative_url }}">
-              <span class="pagination-label"><span aria-hidden="true">←</span> 返回首页</span>
-              <strong>从第一张牌开始</strong>
-            </a>
-          {% endif %}
-          {% if next_chapter %}
-            <a class="pagination-link pagination-link--next" href="{{ next_chapter.url | relative_url }}" rel="next">
-              <span class="pagination-label">下一篇 <span aria-hidden="true">→</span></span>
-              <strong>{{ next_chapter.title | escape }}</strong>
-            </a>
-          {% else %}
-            <a class="pagination-link pagination-link--next" href="{{ '/reading/index.html' | relative_url }}#design-map">
-              <span class="pagination-label">回看全局 <span aria-hidden="true">→</span></span>
-              <strong>检查完整的交互流程</strong>
-            </a>
-          {% endif %}
+        <div class="lesson-result"><span>交互效果</span><p>{{ page.outcome | default: current_chapter.outcome | escape }}</p></div>
+        <article class="article-body prose">{{ content }}</article>
+        <nav class="article-pagination" aria-label="更多条目">
+          <a class="pagination-link pagination-link--previous" href="{{ '/reading/index.html' | relative_url }}#reading-guide">
+            <span class="pagination-label"><span aria-hidden="true">←</span> 条目目录</span>
+            <strong>查找其他交互问题</strong>
+          </a>
+          <a class="pagination-link pagination-link--next" href="{{ '/reading/index.html' | relative_url }}#design-map">
+            <span class="pagination-label">设计思路 <span aria-hidden="true">↗</span></span>
+            <strong>输入、状态与画面怎样配合</strong>
+          </a>
         </nav>
       </div>
     </div>
   {% else %}
-    <article class="article-body prose archive-content">
-      {{ content }}
-    </article>
+    <article class="article-body prose archive-content">{{ content }}</article>
   {% endif %}
 </div>
