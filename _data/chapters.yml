@@ -4,7 +4,8 @@
   category: 布局
   filter: layout
   label: LAYOUT
-  description: 顺序与布局分开管理后，手牌控制器如何把牌数和索引转成一组协调的目标姿态？
+  description: 先铺开五张牌，再加上弧线和角度。改一次布局函数，就能看见整副牌一起变化。
+  outcome: 五张牌左右对称地排成扇形；改成一张时仍然居中。
   keywords: 映射 · 对称 · 约束
 - number: 2
   title: 焦点如何改变整副手牌
@@ -12,7 +13,8 @@
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 焦点不只是单张牌放大，而是一种会让整副手牌重新安排阅读空间的状态。
+  description: 先抬起鼠标指向的牌，再让邻牌退开。移开指针后，整副牌回到原位。
+  outcome: 指向一张牌时它会展开，邻牌让位；移开指针后全部归位。
   keywords: 事件 · 状态 · 让位
 - number: 3
   title: 让当前状态追上目标
@@ -20,21 +22,24 @@
   category: 动效
   filter: motion
   label: MOTION
-  description: 把当前值和目标值分开管理，布局就能持续改变目标，动画则负责平滑地追上。
+  description: 从一个方向的平滑移动开始，让位置、角度和缩放一起追上最新目标。
+  outcome: 快速扫过几张牌，变化连续；指针停下后，牌平稳落到目标位置。
   keywords: 目标 · 插值 · 取消
 - number: 4
-  title: 拖动：一次控制权交接
+  title: 拿起一张牌，再把它放回去
   url: /reading/04-drag.html
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 拿起、选择、确认或取消，都意味着卡牌的控制者在变化；每条退出路径都要收尾。
+  description: 先完成跟手与归位，再接上出牌区域。拿起、取消、打出都有明确的结果。
+  outcome: 拿起的牌能跟手移动；区域外松开或按 Esc 会归位，区域内松开可出牌。
   keywords: 状态机 · 阈值 · 恢复
 - number: 5
-  title: 状态、事件与视觉反馈
+  title: 让出牌结果看得见
   url: /reading/05-highlight-and-scenes.html
   category: 视觉
   filter: visual
   label: VISUAL
-  description: 描边表达持续状态，闪光表达一次事件；不同变化来源需要清楚的视觉职责边界。
+  description: 加入能量判断、可用描边与事件闪光，完成一副能操作、也能读懂的手牌。
+  outcome: 能量不足时牌会返回；恢复能量即可出牌，闪光消退后描边仍表示当前状态。
   keywords: 状态 · 参数 · 坐标

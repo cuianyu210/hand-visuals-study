@@ -1,0 +1,14 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+windows.debug.x86_64 = "res://../rust/target/debug/hand_notes.dll"
+windows.release.x86_64 = "res://../rust/target/release/hand_notes.dll"
+linux.debug.x86_64 = "res://../rust/target/debug/libhand_notes.so"
+linux.release.x86_64 = "res://../rust/target/release/libhand_notes.so"
+linux.debug.arm64 = "res://../rust/target/debug/libhand_notes.so"
+linux.release.arm64 = "res://../rust/target/release/libhand_notes.so"
+macos.debug = "res://../rust/target/debug/libhand_notes.dylib"
+macos.release = "res://../rust/target/release/libhand_notes.dylib"

@@ -1,5 +1,5 @@
 title: 手牌札记
-description: 以手牌交互为例学习设计思想，用少量 C++ 示意讲清布局、状态与反馈。
+description: 从第一张牌开始，用 Godot 与 Rust 逐步做出能悬停、拖动和出牌的手牌界面。
 url: "https://cuianyu210.github.io"
 baseurl: "/hand-visuals-study"
 lang: zh-CN
@@ -14,3 +14,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - practice/rust/target
+  - practice/godot/.godot
+  - practice/README.md
+  - tools

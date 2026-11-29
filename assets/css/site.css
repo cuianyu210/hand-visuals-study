@@ -2307,6 +2307,78 @@ button {
 .toc {
   min-width: 0;
 }
+.lesson-result {
+  margin-bottom: 32px;
+  padding: 20px 24px;
+  border-left: 3px solid #73935e;
+  border-radius: 0 8px 8px 0;
+  background: #edf2e7;
+}
+.lesson-result > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--green);
+}
+.lesson-result p {
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.prose .lesson-entry {
+  margin: 28px 0;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid var(--line);
+  background: #edf2e7;
+  border-radius: 9px;
+}
+.prose .lesson-entry h3 {
+  margin: 8px 0;
+  font-size: 21px;
+}
+.prose .lesson-entry p {
+  font-size: 13px;
+  margin: 0;
+}
+.prose .lesson-entry .button {
+  flex-shrink: 0;
+  color: white;
+  border: 0;
+}
+.prose .lesson-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 20px;
+  margin: 8px 0 12px;
+  color: white;
+  background: var(--green-dark);
+  border-radius: 5px;
+  border-bottom: 0;
+  font-size: 14px;
+}
+.prose details {
+  padding: 18px 22px;
+  margin: 30px 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f1f4ed;
+}
+.prose summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+.prose details[open] summary { margin-bottom: 16px; }
+@media (max-width: 640px) {
+  .prose .lesson-entry { align-items: flex-start; flex-direction: column; padding: 22px; }
+  .lesson-result { margin-bottom: 22px; padding: 16px 18px; }
+  .lesson-result p { font-size: 13px; }
+}
 @media (max-width: 1100px) and (min-width: 851px) {
   .demo-card--1 {
     --card-x: -80px;

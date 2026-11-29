@@ -121,6 +121,9 @@
     }
 
     const languageNames = {
+      rust: "Rust",
+      sh: "终端",
+      powershell: "PowerShell",
       cpp: "C++",
       cxx: "C++",
       cplusplus: "C++",

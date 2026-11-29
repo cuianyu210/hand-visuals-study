@@ -6,3 +6,4 @@ vendor/
 # Local editor/runtime output
 Saved/
 .godot/
+practice/rust/target/
