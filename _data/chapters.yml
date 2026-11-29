@@ -1,10 +1,10 @@
 - number: 1
-  title: 手牌的扇形排列
+  title: 把五张牌排成扇形
   url: /reading/01-layout.html
   category: 布局
   filter: layout
   label: LAYOUT
-  description: 根据牌数和索引计算位置与角度，让一张牌居中，多张牌沿弧线排开。
+  description: 先把五张牌排成一行，再加上下沉和倾斜。抽走一张，剩下的牌重新排好。
   outcome: 手牌左右对称。增减牌数后，位置和角度按同一套规则重新计算。
   keywords: 索引 · 对称 · 弧线
 - number: 2

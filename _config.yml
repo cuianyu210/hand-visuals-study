@@ -1,5 +1,5 @@
 title: 手牌札记
-description: Godot 与 Rust 手牌交互 Cookbook，按问题查找布局、悬停、动画、拖动和视觉反馈的做法。
+description: Godot 与 Rust 手牌交互 Cookbook，从具体步骤做出布局、悬停、动画、拖动和视觉反馈。
 url: "https://cuianyu210.github.io"
 baseurl: "/hand-visuals-study"
 lang: zh-CN

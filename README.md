@@ -1,12 +1,12 @@
 # 手牌札记 / Hand Notes
 
-Godot 与 Rust 手牌交互 Cookbook，记录布局、悬停、动画、拖动和视觉反馈的常见做法。
+Godot 与 Rust 手牌交互 Cookbook，按步骤实现布局、悬停、动画、拖动和视觉反馈。
 
 网站：<https://cuianyu210.github.io/hand-visuals-study/>
 
 ## 条目
 
-- [手牌的扇形排列](reading/01-layout.md)
+- [把五张牌排成扇形](reading/01-layout.md)
 - [悬停抬牌与邻牌让位](reading/02-hover.md)
 - [平滑移动与目标追踪](reading/03-motion.md)
 - [拖动、取消与出牌](reading/04-drag.md)
