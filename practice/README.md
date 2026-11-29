@@ -83,3 +83,5 @@ godot --headless --path godot --script ../tests/engine-smoke.gd
 ```
 
 第 0 步检查节点加载和单张牌位置；第 5 步还会检查悬停、出牌、费用限制、事件消退、取消与失焦恢复。测试成功显示 `Engine smoke: PASS (0 failures)`。引擎检查脚本使用 GDScript 向运行中的 Rust 节点注入输入，实际交互逻辑仍由 Rust 实现。
+
+Windows 上已验证正常编辑器导入和游戏运行；本机使用这组固定版本进行首次无界面编辑器导入时，扫描完成后退出发生崩溃，因此这里采用正常编辑器完成首次导入，再执行无界面运行检查。
