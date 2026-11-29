@@ -4,8 +4,8 @@
   category: 布局
   filter: layout
   label: LAYOUT
-  description: 根据牌数和索引计算位置与角度，让单张牌居中、多张牌对称展开。
-  outcome: 五张牌左右对称地排成扇形；改成一张时仍然居中。
+  description: 一张牌放在正中间，五张牌怎样排成扇形？从位置和角度的计算开始。
+  outcome: 五张牌会排成一副扇形手牌。只留一张时，它仍在正中间。
   keywords: 映射 · 对称 · 约束
 - number: 2
   title: 焦点如何改变整副手牌
@@ -13,8 +13,8 @@
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 焦点牌抬起并转正，两侧邻牌让位；移开指针后恢复基础布局。
-  outcome: 指向一张牌时它会展开，邻牌让位；移开指针后全部归位。
+  description: 鼠标移到牌上，它就抬起来，旁边的牌也让开一些。移开鼠标后，再一起回到原位。
+  outcome: 鼠标指向哪张牌，哪张就抬起来，旁边的牌会为它让出空间。移开鼠标后，整副牌回到原位。
   keywords: 事件 · 状态 · 让位
 - number: 3
   title: 让当前状态追上目标
@@ -22,8 +22,8 @@
   category: 动效
   filter: motion
   label: MOTION
-  description: 将当前姿态与目标姿态分开，逐帧更新位置、角度和缩放。
-  outcome: 快速扫过几张牌，变化连续；指针停下后，牌平稳落到目标位置。
+  description: 牌知道该去哪里，但不必一下跳过去。让它每帧移动一点，抬起、转正和放大就连贯了。
+  outcome: 快速扫过几张牌时，抬起和放下都更流畅。鼠标停住后，牌也会慢慢停稳。
   keywords: 当前值 · 目标值 · 追踪
 - number: 4
   title: 拿起一张牌，再把它放回去
@@ -31,8 +31,8 @@
   category: 交互
   filter: interaction
   label: INTERACTION
-  description: 拖动时由指针控制位置，松开时根据所在区域决定出牌或归位。
-  outcome: 拿起的牌能跟手移动；区域外松开或按 Esc 会归位，区域内松开可出牌。
+  description: 按住牌，让它跟着鼠标走。松开时，是回到手里还是打出去，由出牌区域决定。
+  outcome: 按住牌就能拖动，在出牌区内松开就能打出。想放回手里，可以在区域外松开，也可以按 Esc。
   keywords: 拖动 · 松开 · 归位
 - number: 5
   title: 让出牌结果看得见
@@ -40,6 +40,6 @@
   category: 视觉
   filter: visual
   label: VISUAL
-  description: 能量决定卡牌是否可用，描边显示可用状态，短时闪光提示一次事件。
-  outcome: 能量不足时牌会返回；恢复能量即可出牌，闪光消退后描边仍表示当前状态。
+  description: 用描边告诉玩家哪些牌还能打出，再用短暂的闪光提醒一次变化或操作失败。
+  outcome: 能量不够时，牌会回到手里，补充能量后就能打出。闪光结束后，可用的牌仍保留描边。
   keywords: 能量 · 描边 · 闪光

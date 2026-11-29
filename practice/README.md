@@ -1,6 +1,6 @@
 # 手牌实验 / Godot + Rust
 
-这是教程的起步工程。默认运行第 0 步：屏幕上只有一张卡牌。每章在同一份 `rust/src/lesson.rs` 中继续修改；`checkpoints/` 保存各章完成时的对照文件。
+这个工程从一张静止的卡牌开始。跟着教程修改 `rust/src/lesson.rs`，逐步加上排列、悬停和拖动。各章做完后的文件放在 `checkpoints/`，遇到问题可以拿来对照。
 
 ## 环境
 
@@ -28,14 +28,14 @@ cargo build --locked
 
 | 章节 | 修改内容 | 完成对照 |
 | --- | --- | --- |
-| 00 | 改卡牌标题并确认加载链路 | `checkpoints/00-first-card.rs` |
+| 00 | 改个牌名，看看重新编译后能不能显示出来 | `checkpoints/00-first-card.rs` |
 | 01 | `layout` 生成扇形，`CARD_COUNT = 5` | `checkpoints/01-layout.rs` |
 | 02 | `focus` 抬高焦点牌、让邻牌让位 | `checkpoints/02-hover.rs` |
-| 03 | `advance` 从当前姿态靠近目标 | `checkpoints/03-motion.rs` |
+| 03 | `advance` 让卡牌慢慢移到新位置 | `checkpoints/03-motion.rs` |
 | 04 | `release` 决定出牌或归位 | `checkpoints/04-drag.rs` |
-| 05 | `feedback` 区分持续描边与一次闪光 | `checkpoints/05-feedback.rs` |
+| 05 | `feedback` 分别控制常亮的边框和短暂的闪光 | `checkpoints/05-feedback.rs` |
 
-每个对照文件都完整替换 `rust/src/lesson.rs`。例如需要恢复第三章结束状态，在工程根目录运行：
+对照文件可以直接替换 `rust/src/lesson.rs`。例如，想回到第三章做完时的版本，就在工程根目录运行：
 
 ```powershell
 Copy-Item checkpoints/03-motion.rs rust/src/lesson.rs
@@ -44,7 +44,7 @@ cargo clean -p hand_notes
 cargo build --locked
 ```
 
-对照会覆盖自己改过的标题和参数，保留个人版本时先复制一份。主线每章只改相应函数，完整文件用于卡住时恢复。
+替换会覆盖你改过的标题和参数，先留一份自己的文件。平时按章节修改相应的函数就好，卡住了再用完整文件恢复。
 
 ## 操作与画面约定
 
@@ -57,7 +57,7 @@ cargo build --locked
 
 ## 文件分工
 
-`lesson.rs` 保存本课要修改的决策；`model.rs` 保存纯 Rust 数据与命中辅助函数；`lib.rs` 连接 Godot 输入、绘制、当前状态与目标状态，并统一处理拖动收尾。`godot/main.tscn` 只含一个注册的 `HandTable` 节点。卡面使用程序绘制，不依赖外部图片或付费素材。
+每章要改的函数都在 `lesson.rs`。`model.rs` 定义数据类型，并判断鼠标有没有点中卡牌；`lib.rs` 处理输入、保存卡牌的位置和目标，再把它们画出来，拖动结束后的处理也在这里。`godot/main.tscn` 中只有一个 `HandTable` 节点。卡面直接用代码绘制，不需要另外准备图片或购买素材。
 
 ## 常见问题
 
@@ -72,11 +72,11 @@ cargo build --locked
 
 ## 验证
 
-在工程的 `rust` 目录执行 `cargo test --locked`。测试覆盖对照文件的布局边界、焦点恢复、时间一致的平滑追踪、出牌条件与反馈独立性，不需要启动 Godot。
+在工程的 `rust` 目录执行 `cargo test --locked`。测试会检查牌数变化后的排列、移开鼠标后的恢复、按时间计算的移动、出牌条件，以及描边和闪光会不会互相影响，不需要启动 Godot。
 
-仓库中的 `original/` 目录另行保存原案例 C# 快照，下载包只包含本教程的 Rust 实操工程。
+原案例的 C# 文件保存在仓库的 `original/` 目录，下载包里是这份教程使用的 Rust 工程。
 
-引擎输入检查支持第 0 步和第 5 步。先按上方步骤在 Godot 编辑器中导入并运行工程一次，关闭编辑器后，在本文件所在目录执行（把 `godot` 替换为你的 Godot 可执行文件路径）：
+下面的 Godot 检查脚本可以测试第 0 步和第 5 步的版本。先按上方步骤在 Godot 编辑器中导入并运行工程一次，关闭编辑器后，在本文件所在目录执行（把 `godot` 替换为你的 Godot 可执行文件路径）：
 
 ```sh
 godot --headless --path godot --script ../tests/engine-smoke.gd
@@ -84,4 +84,4 @@ godot --headless --path godot --script ../tests/engine-smoke.gd
 
 第 0 步检查节点加载和单张牌位置；第 5 步还会检查悬停、出牌、费用限制、事件消退、取消与失焦恢复。测试成功显示 `Engine smoke: PASS (0 failures)`。引擎检查脚本使用 GDScript 向运行中的 Rust 节点注入输入，实际交互逻辑仍由 Rust 实现。
 
-Windows 上已验证正常编辑器导入和游戏运行；本机使用这组固定版本进行首次无界面编辑器导入时，扫描完成后退出发生崩溃，因此这里采用正常编辑器完成首次导入，再执行无界面运行检查。
+这组版本已在 Windows 上通过编辑器导入和游戏运行检查。不过，本机第一次用无界面的编辑器导入时，文件扫描完成后会在退出时崩溃。第一次请从普通编辑器导入，再运行上面的无界面检查命令。

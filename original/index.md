@@ -1,12 +1,12 @@
 ---
 layout: page
 title: 附录：源码快照
-subtitle: 原项目的 C#、场景与 Shader 资料，保留用于溯源和核对。
+subtitle: 原案例中的 C# 代码、Godot 场景和 Shader 文件。
 ---
 
-这里保存原案例的 C#、场景与 Shader 文件，便于核对布局、输入与视觉反馈的实现。教程的 Godot + Rust 实操工程位于仓库的 `practice/` 目录。
+想看看原案例怎样处理手牌布局、鼠标输入和特效，可以查阅下面这些文件。教程配套的 Godot + Rust 工程则放在仓库的 `practice/` 目录。
 
-快照统一追加 `.txt` 后缀，内容保留原样，依赖原项目的其他类和资源，不能独立编译或运行。[manifest.json](../manifest.json) 记录来源路径和 SHA-256 校验值。
+为了方便在浏览器里查看，每个文件名末尾都加了 `.txt`，内容没有改动。这些文件还依赖原项目中的其他类和资源，不能单独编译或运行。[manifest.json](../manifest.json) 记录来源路径和 SHA-256 校验值。
 
 ## Helpers
 
